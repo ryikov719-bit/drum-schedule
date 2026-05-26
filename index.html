@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>架子鼓教师排课表</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span></span>
+            <span></span>
+          </div>
+          <div>
+            <h1>架子鼓排课</h1>
+            <p id="teacherNameLabel">教师工作台</p>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="页面">
+          <button class="nav-item active" data-view="dashboard" type="button">总览</button>
+          <button class="nav-item" data-view="schedule" type="button">周课表</button>
+          <button class="nav-item" data-view="students" type="button">学生</button>
+          <button class="nav-item" data-view="lessons" type="button">消课</button>
+          <button class="nav-item" data-view="settings" type="button">设置</button>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">教师排课系统</p>
+            <h2 id="viewTitle">总览</h2>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-button" id="exportBtn" type="button" title="导出数据" aria-label="导出数据">⇩</button>
+            <label class="icon-button file-button" title="导入数据" aria-label="导入数据">
+              ⇧
+              <input id="importInput" type="file" accept="application/json" />
+            </label>
+          </div>
+        </header>
+
+        <section class="view active" id="dashboardView" aria-labelledby="viewTitle">
+          <div class="stats-grid">
+            <div class="stat-tile">
+              <span>在读学生</span>
+              <strong id="activeStudentCount">0</strong>
+            </div>
+            <div class="stat-tile">
+              <span>本周固定课</span>
+              <strong id="fixedLessonCount">0</strong>
+            </div>
+            <div class="stat-tile">
+              <span>已上课</span>
+              <strong id="doneLessonCount">0</strong>
+            </div>
+            <div class="stat-tile alert">
+              <span>低余额</span>
+              <strong id="lowBalanceCount">0</strong>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <h3>今日课程</h3>
+                <span id="todayLabel"></span>
+              </div>
+              <div class="list" id="todayLessons"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h3>课时提醒</h3>
+                <span>≤ 2 课时</span>
+              </div>
+              <div class="list" id="balanceAlerts"></div>
+            </section>
+          </div>
+
+          <section class="panel">
+            <div class="panel-header">
+              <h3>周课程分布</h3>
+              <span>固定课</span>
+            </div>
+            <div class="bar-chart" id="weekChart"></div>
+          </section>
+        </section>
+
+        <section class="view" id="scheduleView" aria-labelledby="viewTitle">
+          <div class="toolbar">
+            <div class="segmented" id="dayTabs" role="tablist" aria-label="星期"></div>
+            <button class="primary-button" id="addScheduleBtn" type="button">新增排课</button>
+          </div>
+          <div class="schedule-board" id="scheduleBoard"></div>
+        </section>
+
+        <section class="view" id="studentsView" aria-labelledby="viewTitle">
+          <div class="toolbar">
+            <input class="search" id="studentSearch" type="search" placeholder="搜索学生" />
+            <button class="primary-button" id="addStudentBtn" type="button">新增学生</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>学生</th>
+                  <th>电话</th>
+                  <th>级别</th>
+                  <th>购买</th>
+                  <th>已消</th>
+                  <th>剩余</th>
+                  <th>状态</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="studentTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="view" id="lessonsView" aria-labelledby="viewTitle">
+          <div class="toolbar">
+            <input class="search" id="lessonSearch" type="search" placeholder="搜索学生或备注" />
+            <button class="primary-button" id="addLessonBtn" type="button">新增消课</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>日期</th>
+                  <th>时间</th>
+                  <th>学生</th>
+                  <th>类型</th>
+                  <th>课时</th>
+                  <th>状态</th>
+                  <th>备注</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="lessonTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="view" id="settingsView" aria-labelledby="viewTitle">
+          <div class="settings-layout">
+            <section class="panel">
+              <div class="panel-header">
+                <h3>基础设置</h3>
+              </div>
+              <div class="form-grid">
+                <label>
+                  教师姓名
+                  <input id="teacherNameInput" type="text" />
+                </label>
+                <label>
+                  默认课时分钟
+                  <input id="defaultMinutesInput" type="number" min="15" step="5" />
+                </label>
+                <label>
+                  低余额提醒
+                  <input id="lowBalanceInput" type="number" min="0" step="1" />
+                </label>
+              </div>
+            </section>
+
+            <section class="panel danger-zone">
+              <div class="panel-header">
+                <h3>数据</h3>
+              </div>
+              <button class="secondary-button" id="resetDemoBtn" type="button">恢复示例数据</button>
+              <button class="danger-button" id="clearDataBtn" type="button">清空全部数据</button>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="editorDialog">
+      <form method="dialog" class="dialog-card" id="editorForm">
+        <div class="dialog-header">
+          <h3 id="dialogTitle">编辑</h3>
+          <button class="icon-button" value="cancel" type="submit" formnovalidate aria-label="关闭">×</button>
+        </div>
+        <div class="dialog-body" id="dialogBody"></div>
+        <div class="dialog-actions">
+          <button class="secondary-button" value="cancel" type="submit" formnovalidate>取消</button>
+          <button class="primary-button" id="saveDialogBtn" value="default" type="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
